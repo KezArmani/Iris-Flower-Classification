@@ -30,7 +30,7 @@ y = torch.tensor(data.target, dtype=torch.long)
 loss_fn = nn.CrossEntropyLoss()
 
 def fit(rate):
-    torch.manual_seed(42)
+    torch.manual_seed(53)
     layers = []
     for width in [4, 50, 50, 50, 50]:
         layers.extend([nn.Linear(width, 50), nn.ReLU()])
@@ -65,12 +65,12 @@ plt.show()
 fig, axes = plt.subplots(1, 3, figsize=(13, 4))
 with (out / 'metrics.csv').open('w', newline='') as f:
     writer = csv.writer(f)
-    writer.writerow(['lr', 'accuracy', 'macro_precision', 'macro_recall', 'macro_f1'])
+    writer.writerow(['lr', 'accuracy', 'weighted_precision', 'weighted_recall', 'weighted_f1'])
     for ax, (rate, (model, _)) in zip(axes, models.items()):
         with torch.no_grad():
             pred = model(x[test]).argmax(1).numpy()
         truth = data.target[test]
-        p, r, f1, _ = precision_recall_fscore_support(truth, pred, average='macro', zero_division=0)
+        p, r, f1, _ = precision_recall_fscore_support(truth, pred, average='weighted', zero_division=0)
         writer.writerow([rate, (pred == truth).mean(), p, r, f1])
         ConfusionMatrixDisplay.from_predictions(truth, pred, display_labels=data.target_names,
                                                 ax=ax, colorbar=False, cmap='Blues')

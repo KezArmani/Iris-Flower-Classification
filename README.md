@@ -1,32 +1,38 @@
 # Iris flower classification with PyTorch
 
-[Okezie Njoku](https://kezarmani.github.io/) · [Notebook](Iris.ipynb) · [Project report](reports/iris-report.pdf) · [Illustration](reports/iris.png)
+**Amdor mini project · Circle 1 · Kez, Ade and Joshua**
 
-How much difference did the learning rate make when training a five-layer multilayer perceptron? In my original experiment, the two higher rates each classified one more flower correctly on the same 30 test samples.
+[Original notebook](Iris.ipynb) · [Project report](reports/iris-report.pdf) · [Results](results/original.csv) · [Portfolio](https://kezarmani.github.io/)
 
-| Adam learning rate | Correct | Accuracy | F1 |
-|---|---:|---:|---:|
-| 0.001 | 28/30 | 93.33% | 0.9333 |
-| 0.005 | 29/30 | 96.67% | 0.9666 |
-| 0.008 | 29/30 | 96.67% | 0.9666 |
+We trained a multilayer perceptron to identify setosa, versicolor and virginica from four flower measurements. Of 30 held-out flowers, the saved notebook run classified 28 correctly. The comparison table records 29 correct predictions for each of the two higher learning rates.
 
-![Original test results](results/comparison.png)
+## Recorded comparison
+
+| Learning rate | Accuracy | Weighted precision | Weighted recall | Weighted F1 |
+|---|---:|---:|---:|---:|
+| 0.001 | 93.33% | 0.9333 | 0.9333 | 0.9333 |
+| 0.005 | 96.67% | 0.9697 | 0.9667 | 0.9666 |
+| 0.008 | 96.67% | 0.9697 | 0.9667 | 0.9666 |
+
+![Correct and missed classifications by learning rate](results/comparison.png)
+
+The original notebook trains at 0.001 and includes the other experiments as manually entered values. The comparison table and plotting code give the correct rates of 0.005 and 0.008. One paragraph in the original mistakenly lists 0.05 and 0.08. The saved 0.001 run ends at validation loss 0.3388, while the separate comparison records 0.3916. Both are preserved. The comparison is historical and does not update when training cells run.
 
 ## Method
 
-I used sepal and petal length and width to distinguish setosa, versicolor and virginica. The network takes four measurements, passes them through five hidden layers of 50 ReLU units each and returns three logits. Training used cross-entropy loss and Adam for ten epochs. The scaler learns from training examples only.
+- Stratified split of 90 training, 30 validation and 30 test examples. Fit the standard scaler on training data only.
+- NumPy and split seed 42, PyTorch seed 53, batch size 16.
+- Five hidden layers of 50 ReLU units, three output logits, Adam and cross-entropy loss for ten epochs.
 
-## Run a fresh experiment
+A single additional correct prediction changes accuracy by 3.33 percentage points. Repeated validation across seeds would help assess whether the difference persists.
 
-Open Iris.ipynb in Colab or install the dependencies in a virtual environment and run either command below after installation.
+## Run locally
+
+From the repository root in a Python virtual environment, run
 
 ```bash
 python -m pip install -r requirements.txt
-python train.py
+python -m jupyterlab Iris.ipynb
 ```
 
-For an interactive session use `python -m jupyterlab Iris.ipynb`. The notebook and script contain the same experiment. New metrics, loss curves and confusion matrices go into `runs/`.
-
-This is a reconstruction from the documented settings. It uses a stratified 90/30/30 split, seed 42, batches of 16 and macro averages. The original batch size and exact sample order were unavailable. Results may differ from the [original metrics](results/original.csv).
-
-A single error moves accuracy by 3.33 percentage points here. To choose a rate, compare validation losses across several seeds before evaluating on fresh test data.
+Run the notebook from top to bottom to train the baseline. For a fresh comparison, run `python train.py`. This separate script is a reconstruction that uses the documented settings and writes new metrics, loss curves and confusion matrices to `runs/`. Results may vary with implementation details and software versions.
